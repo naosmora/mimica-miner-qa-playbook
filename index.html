@@ -488,7 +488,7 @@
       <button class="nav-btn active" onclick="showSection('sec-e2e', this)">1. E2E &amp; Multitasking</button>
       <button class="nav-btn" onclick="showSection('sec-linter', this)">2. Label Linter</button>
       <button class="nav-btn" onclick="showSection('sec-workflows', this)">3. Pro vs. Micro</button>
-      <button class="nav-btn" onclick="showSection('sec-labs', this)">4. Mini-Labs (7 Casos)</button>
+      <button class="nav-btn" onclick="showSection('sec-labs', this)">4. Mini-Labs (9 Casos)</button>
       <button class="nav-btn" onclick="showSection('sec-feedback', this)">5. Feedback &amp; Tools</button>
     </nav>
   </div>
@@ -500,7 +500,7 @@
   <section id="sec-e2e" class="section active">
     <div class="section-header">
       <h2>1. Principios Core E2E &amp; Multitasking Triage</h2>
-      <p>Tenemos un solo nivel de granularidad (y excepciones). Cada segmento debe representar un proceso completo de principio a fin.</p>
+      <p>Tenemos un solo nivel de granularidad (y excepciones). Cada segmento debe representar un proceso completo de principio a fin, respetando siempre los requerimientos del cliente.</p>
     </div>
 
     <div class="e2e-flow">
@@ -545,7 +545,7 @@
       <div class="card">
         <h3>⚡ Reglas Rápidas de Segmentación &amp; Estructura</h3>
         <ul style="padding-left: 18px; color: var(--text-muted); font-size: 0.9rem; display: flex; flex-direction: column; gap: 12px;">
-          <li><strong style="color: var(--text-main);">One-by-one vs. Batches:</strong> Respeta cómo trabaja el SME. Si procesa cada cuenta una por una (20-30 steps por fila) y al final manda un correo consolidado, corta por cada cuenta procesada y separa el envío final.</li>
+          <li><strong style="color: var(--text-main);">Client Requirements First (La Regla Suprema):</strong> El requerimiento del cliente siempre manda. Si un proyecto exige granularidad fina (ej. separar cada sub-etapa de una orden o reembolso para automatización puntual), se respeta ese corte sin hacer merge.</li>
           <li><strong style="color: var(--text-main);">Folders para Procesos Macro:</strong> Cuando un proyecto tiene muchos subprocesos o variantes de un mismo dominio (ej. <em>Fee Schedule Lifecycle</em> o <em>Benefits Reporting</em>), agrúpalos en folders funcionales para dar claridad ejecutiva al cliente.</li>
           <li><strong style="color: var(--text-main);">Pipeline LLM (Merge vs. Unmerge Manual):</strong> Tras el pipeline de LLM de Eng suele haber <em>under-segmentation</em> (múltiples instancias juntas). Es clave saber cuándo hacer <strong>merge</strong> de fragmentos sueltos vs. <strong>unmerge manual</strong> (ya que no existe forma automática de quitar un label cuando contiene muchos procesos mezclados).</li>
         </ul>
@@ -648,7 +648,7 @@
   <section id="sec-labs" class="section">
     <div class="section-header">
       <h2>4. Mini-Labs de Práctica ("Spot the Defect &amp; Architecture")</h2>
-      <p>7 escenarios reales: iteraciones E2E, multitasking, taxonomía de folders macro y limpieza Post-LLM (merge vs. unmerge manual).</p>
+      <p>9 escenarios reales: iteraciones E2E, multitasking, taxonomía de folders, limpieza Post-LLM (merge vs. unmerge manual) y excepciones guiadas por requerimientos del cliente.</p>
     </div>
 
     <div class="grid-2" id="labs-container"></div>
@@ -800,19 +800,19 @@
     const issues = [];
 
     catchAllWords.forEach(w => {
-      if (new RegExp(`\\b${w}\\b`, 'i').test(lower)) {
+      if (new RegExp(`\b${w}\b`, 'i').test(lower)) {
         issues.push(`<strong>Palabra Catch-All detectada ("${w}"):</strong> Evita verbos genéricos. Especifica qué resultado se logra (ej. <em>Validate, Approve, Reconcile, Communicate</em>).`);
       }
     });
 
     toolWords.forEach(w => {
-      if (new RegExp(`\\b${w}\\b`, 'i').test(lower)) {
+      if (new RegExp(`\b${w}\b`, 'i').test(lower)) {
         issues.push(`<strong>Nombre de herramienta detectado ("${w}"):</strong> Los labels deben ser agnósticos al sistema. Elimina "${w}" y describe la acción de negocio.`);
       }
     });
 
     actionWords.forEach(w => {
-      if (new RegExp(`\\b${w}\\b`, 'i').test(lower)) {
+      if (new RegExp(`\b${w}\b`, 'i').test(lower)) {
         issues.push(`<strong>Acción de UI / Micro-paso detectado ("${w}"):</strong> Nombra el <em>Business Outcome</em>, no el clic o envío técnico (ej. usa <em>Communicate Decision</em> en lugar de <em>Send Email</em>).`);
       }
     });
@@ -834,7 +834,7 @@
       title: 'Checklist: Miner Pro (Initial · Mid · Final QA)',
       items: [
         '[Pre-Inicio] Revisar ticket en Jira, verificar canal de Slack y asignar fechas (Initial: +4 bd, Mid: mitad, Final: -1 bd).',
-        '[Pre-Inicio] Asistir al Strategy Meeting para confirmar requerimientos del cliente.',
+        '[Pre-Inicio] Asistir al Strategy Meeting para confirmar requerimientos del cliente (que siempre mandan sobre la granularidad).',
         '[Initial QA] Familiarizarse con contexto del proyecto y validar enfoque de segmentación e identificadores.',
         '[Initial QA] Verificar claridad de nombres de labels y cortes en muestra inicial (Prevención de errores).',
         '[Mid QA] Verificar consistencia de segmentación entre sesiones y distintos SMEs.',
@@ -846,12 +846,12 @@
     micro: {
       title: 'Checklist: Miner Micro (Pre-Eng 3% & Post-Eng Audit)',
       items: [
-        '[1. Context] Recopilar y verificar requerimientos exactos del cliente.',
+        '[1. Context] Recopilar y verificar requerimientos exactos del cliente (regla maestra para cortes y granularidad).',
         '[2. Pre-Eng · Muestra 3%] Validar predicciones del segmenter contra requerimientos y cortes antes de enviar a Ingeniería.',
         '[3. Send to Eng] Confirmar que las acciones del PA fueron completadas antes de dar luz verde a Eng.',
         '[4. Post-Eng Audit] Auditar secuencia de pasos y omisiones comparando contra la grabación real del SME.',
         '[4. Post-Eng Audit] Verificar reglas de ramificación (branching) y puntos de corte de subprocesos.',
-        '[4. Post-Eng Audit] Detectar Under-segmentation tras pipeline LLM (múltiples Case IDs en un segmento) y Over-fragmentation.',
+        '[4. Post-Eng Audit] Detectar Under-segmentation tras pipeline LLM (múltiples Case IDs en un segmento) y Over-fragmentation (validando si responde a un requirement del cliente).',
         '[5. PA + QA Alignments] Definir estrategia de Merge vs. Unmerge manual (cuando un label agrupa muchos procesos mezclados) y documentar evidencia.',
         '[6. Final QA] Validar métricas finales, corrección de defectos y carga en MIMO.'
       ]
@@ -903,17 +903,17 @@
     renderChecklist();
   }
 
-  // Section 4: Mini-Labs
+  // Section 4: Mini-Labs (9 Scenarios)
   const labs = [
     {
       title: 'Lab 1: Procesamiento Uno a Uno (20-30 steps) + Correo Final',
       question: 'Un SME consulta un dashboard, copia cuentas de un correo, las pega en Excel y procesa cada cuenta una por una (42 filas en total y cada una toma entre 20 a 30 steps en completar) y al final envía 1 único correo con el archivo. ¿Cómo segmentar?',
       options: [
         { text: 'A) Un solo segmento gigante cubriendo las 42 instancias y el correo.', correct: false },
-        { text: 'B) En iteraciones: un segmento por cada fila completada en Excel (incluyendo el correo en el último segmento).', correct: false },
-        { text: 'C) En iteraciones: un segmento por cada fila completada en Excel (separando el envío del correo en un segmento aparte).', correct: true }
+        { text: 'B) Agrupar en lotes de 10 filas por segmento y dejar el correo como Out-of-process.', correct: false },
+        { text: 'C) En iteraciones: un segmento por cada fila completada en Excel incluyendo el correo.', correct: true }
       ],
-      explanation: '¡Correcto! Al tomar entre 20 y 30 pasos por cuenta, cada fila completada constituye una iteración E2E independiente, mientras que el envío consolidado final del archivo es un proceso de comunicación separado.'
+      explanation: '¡Correcto! Cada fila procesada de 20 a 30 steps constituye una iteración completa E2E, cerrando el flujo con el envío del reporte.'
     },
     {
       title: 'Lab 2: Micro-interrupción en Teams',
@@ -931,9 +931,9 @@
       options: [
         { text: 'A) Dejar todos los labels sueltos en orden alfabético en la raíz.', correct: false },
         { text: 'B) Agrupar los 4 procesos bajo un folder macro funcional (ej. "Fee Schedule Lifecycle") alineado con la terminología del cliente.', correct: true },
-        { text: 'C) Fusionar los 4 labels en un solo segmento gigante llamado "Fee Schedule".', correct: false }
+        { text: 'C) Fusionar los 4 labels en un solo proceso llamado "Fee Schedule".', correct: false }
       ],
-      explanation: '¡Muy bien! Usar folders funcionales agrupa procesos macro sin perder la granularidad E2E individual de cada flujo, facilitando la lectura ejecutiva.'
+      explanation: '¡Muy bien! Usar folders funcionales agrupa procesos macro sin perder la granularidad individual de cada flujo, facilitando la lectura ejecutiva.'
     },
     {
       title: 'Lab 4: Post-LLM Pipeline — Under-segmentation (Unmerge Manual)',
@@ -947,16 +947,36 @@
     },
     {
       title: 'Lab 5: Post-LLM Pipeline — Casos de Merge',
-      question: 'Tras la ejecución del pipeline de LLM, observas que un mismo Case ID (#8842) aparece partido en 3 segmentos consecutivos ("Open Claim", "Check Policy", "Approve Claim") sin interrupciones reales entre ellos. ¿Qué acción aplica?',
+      question: 'Tras la ejecución del pipeline de LLM, observas que un mismo Case ID (#8842) aparece partido en 3 segmentos consecutivos ("Open Claim", "Check Policy", "Approve Claim") sin interrupciones reales ni requerimientos especiales del cliente. ¿Qué acción aplica?',
       options: [
         { text: 'A) Hacer Merge de los 3 fragmentos en un único segmento E2E ("Approve Customer Claim").', correct: true },
         { text: 'B) Mantenerlos separados para mostrar cada clic al cliente.', correct: false },
         { text: 'C) Marcar los dos primeros como Out-of-process.', correct: false }
       ],
-      explanation: '¡Correcto! Cuando el pipeline sobre-fragmenta un mismo caso continuo en micro-pasos, aplica hacer Merge para restaurar la granularidad E2E.'
+      explanation: '¡Correcto! Cuando el pipeline sobre-fragmenta un mismo caso continuo en micro-pasos (y no hay un requerimiento explícito del cliente para separarlos), aplica hacer Merge para restaurar la granularidad E2E.'
     },
     {
-      title: 'Lab 6: Auditoría Post-Eng & Regla de Evidencia',
+      title: 'Lab 6: Excepción por Client Requirement — Manejo de Orden (Over-segmentation Permitida)',
+      question: 'Auditas un proyecto de Order Management y ves que cada orden está dividida en pasos muy granulares ("Validate Inventory", "Verify Credit Limit", "Generate Picking Ticket", "Confirm Dispatch") para un mismo Order ID. En el Strategy Meeting el cliente pidió mapear exactamente cada sub-etapa de la orden para evaluar automatización por paso. ¿Qué haces?',
+      options: [
+        { text: 'A) Hacer Merge de todos los pasos en un único segmento "Process Order" porque parece over-segmentation.', correct: false },
+        { text: 'B) Hacer la vista gorda al estándar general y mantener los segmentos separados, ya que el requerimiento del cliente siempre manda.', correct: true },
+        { text: 'C) Reportar como defecto de Over-fragmentation al PA para que los una.', correct: false }
+      ],
+      explanation: '¡Excelente criterio! El requerimiento del cliente siempre está por encima de la regla estándar. Si el cliente pidió visibilidad granular de cada sub-etapa de la orden, no se debe hacer merge.'
+    },
+    {
+      title: 'Lab 7: Excepción por Client Requirement — Onboarding / Reembolsos Granulares',
+      question: 'En un proyecto de HR / Benefits, el PA separó "Verify Employee Eligibility", "Calculate Benefit Deduction" y "Update Payroll Record" como segmentos distintos para un mismo empleado, aunque ocurren seguidos. Al revisar los requerimientos del cliente, ves que necesitan medir el tiempo exacto de validación vs. cálculo por separado. ¿Cuál es la decisión correcta de QA?',
+      options: [
+        { text: 'A) Respetar la segmentación granular y NO solicitar merge, validando únicamente que los cortes sean consistentes entre todos los SMEs.', correct: true },
+        { text: 'B) Fusionarlos bajo un solo label "Process Employee Benefits" para cumplir con E2E.', correct: false },
+        { text: 'C) Eliminar los dos primeros pasos y dejar solo la actualización en nómina.', correct: false }
+      ],
+      explanation: '¡Correcto! Cuando el cliente necesita métricas o tiempos aislados de sub-procesos específicos, esa over-segmentation aparente es intencional y debe aprobarse.'
+    },
+    {
+      title: 'Lab 8: Auditoría Post-Eng & Regla de Evidencia',
       question: 'Encuentras un defecto de Under-segmentation en Miner Micro y debes reportarlo al PA para su corrección. ¿Qué datos son obligatorios según la regla de trazabilidad?',
       options: [
         { text: 'A) Solo el nombre del SME y una captura general.', correct: false },
@@ -966,7 +986,7 @@
       explanation: '¡Exacto! La regla de evidencia exige Transaction ID, SME, Case IDs y el split point para que el PA pueda ubicar y corregir el corte sin adivinar.'
     },
     {
-      title: 'Lab 7: Limpieza de Naming',
+      title: 'Lab 9: Limpieza de Naming',
       question: 'Un PA propone el label: "Handle Athenahealth Payment Variance in Chrome". ¿Cuál es la corrección adecuada?',
       options: [
         { text: 'A) "Click Payment Variance in Athenahealth"', correct: false },
